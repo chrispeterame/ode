@@ -6,273 +6,788 @@
     <title>常微分方程数值求解器</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        .gradient-bg {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .input-shadow {
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
         }
-        .card-shadow {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
         }
-        table {
-            border-collapse: collapse;
+        
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 300;
+        }
+        
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+        
+        @media (max-width: 1200px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-header {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            padding: 24px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .equation-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 16px;
+            padding: 16px 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .equation-input-wrapper:focus-within {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+        
+        .equation-label {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4b5563;
+            white-space: nowrap;
+            font-style: italic;
+        }
+        
+        .equation-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: #1f2937;
+            outline: none;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .equation-input::placeholder {
+            color: #9ca3af;
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .number-input {
             width: 100%;
+            padding: 14px 18px;
+            font-size: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            color: #1f2937;
+            transition: all 0.3s ease;
+            outline: none;
         }
-        th, td {
-            border: 1px solid #e2e8f0;
-            padding: 12px;
+        
+        .number-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            transform: translateY(-1px);
+        }
+        
+        .number-input:hover:not(:focus) {
+            border-color: #d1d5db;
+        }
+        
+        .input-suffix {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-weight: 500;
+            pointer-events: none;
+        }
+        
+        .method-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .method-option {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .method-option input {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .method-card {
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            background: white;
+            transition: all 0.3s ease;
             text-align: center;
         }
-        th {
-            background-color: #f7fafc;
+        
+        .method-option:hover .method-card {
+            border-color: #667eea;
+            background: #f8fafc;
+        }
+        
+        .method-option input:checked + .method-card {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .method-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        
+        .method-desc {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 18px 32px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .calculate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .calculate-btn:hover::before {
+            left: 100%;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .tips-text {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        
+        /* 图表区域样式 */
+        .graph-card {
+            min-height: 600px;
+        }
+        
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .equation-display {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: #4b5563;
             font-weight: 600;
         }
-        tr:nth-child(even) {
-            background-color: #f9fafb;
+        
+        .equation-display .equation-text {
+            color: #667eea;
+            font-style: italic;
         }
-        tr:hover {
-            background-color: #edf2f7;
+        
+        .graph-container {
+            position: relative;
+            background: linear-gradient(135deg, #fafafa 0%, #f5f7fa 100%);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
         }
-        .scrollbar-thin::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        .scrollbar-thin::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 3px;
-        }
-        .scrollbar-thin::-webkit-scrollbar-thumb {
-            background: #cbd5e0;
-            border-radius: 3px;
-        }
-        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-            background: #a0aec0;
-        }
+        
         canvas {
-            border: 1px solid #e2e8f0;
-            border-radius: 0.5rem;
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+        }
+        
+        .graph-legend {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: #4b5563;
+            font-weight: 500;
+        }
+        
+        .legend-color {
+            width: 32px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        
+        .legend-color.numeric {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .legend-color.exact {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+        
+        /* 状态提示 */
+        .status-message {
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .status-message.success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border: 1px solid #6ee7b7;
+        }
+        
+        .status-message.error {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 1px solid #fca5a5;
+        }
+        
+        .status-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        
+        .status-content {
+            flex: 1;
+        }
+        
+        .status-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .status-message.success .status-title {
+            color: #065f46;
+        }
+        
+        .status-message.error .status-title {
+            color: #991b1b;
+        }
+        
+        .status-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .status-message.success .status-text {
+            color: #047857;
+        }
+        
+        .status-message.error .status-text {
+            color: #b91c1c;
+        }
+        
+        /* 表格样式 */
+        .table-container {
+            margin-top: 30px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .table-wrapper {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        th {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 16px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        td {
+            padding: 12px 16px;
+            text-align: center;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.9rem;
+            color: #4b5563;
+            font-family: 'Courier New', monospace;
+        }
+        
+        tr:nth-child(even) {
+            background: #f9fafb;
+        }
+        
+        tr:hover {
+            background: #f3f4f6;
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+            text-align: center;
+        }
+        
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .empty-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .empty-subtext {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* 滚动条美化 */
+        .table-wrapper::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .table-wrapper::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        .table-wrapper::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+        
+        /* 方法信息徽章 */
+        .method-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .method-badge-icon {
+            width: 16px;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
         }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen">
-    <div class="container mx-auto px-4 py-8 max-w-6xl">
-        <div class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-gray-800 mb-2">常微分方程数值求解器</h1>
-            <p class="text-gray-600">使用欧拉法和改进欧拉法求解 y' = f(x, y)</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <!-- 输入区域 -->
-            <div class="bg-white rounded-xl card-shadow p-6">
-                <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
-                    <span class="w-2 h-6 bg-purple-500 rounded mr-3"></span>
-                    参数设置
-                </h2>
-                
-                <div class="space-y-6">
+<body>
+    <div class="main-container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>🎯 常微分方程数值求解器</h1>
+            <p>使用欧拉法和改进欧拉法求解 y' = f(x, y)，实时预览解曲线</p>
+        </header>
+        
+        <!-- 主内容区 -->
+        <div class="content-wrapper">
+            <!-- 左侧：参数设置 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-icon">⚙️</span>
+                        参数设置
+                    </h2>
+                </div>
+                <div class="card-body">
                     <!-- 微分方程输入 -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">
-                            微分方程 y' = f(x, y)
-                        </label>
-                        <div class="flex items-center space-x-2">
-                            <span class="text-lg font-medium text-gray-600">y' =</span>
+                    <div class="form-group">
+                        <label class="form-label">微分方程 y' = f(x, y)</label>
+                        <div class="equation-input-wrapper">
+                            <span class="equation-label">y' =</span>
                             <input 
                                 type="text" 
                                 id="functionInput" 
+                                class="equation-input"
                                 placeholder="例如: x + y 或 sin(x) * y"
-                                class="flex-1 px-4 py-3 border border-gray-300 rounded-lg input-shadow focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all"
                                 value="x + y"
                             >
                         </div>
-                        <p class="mt-2 text-xs text-gray-500">
-                            支持的函数: sin, cos, tan, log, sqrt, pow, abs, exp, Math.PI, Math.E
+                        <p class="tips-text">
+                            💡 支持的函数: sin, cos, tan, log, sqrt, pow, abs, exp, π, e (使用 ^ 表示幂运算)
                         </p>
                     </div>
-
+                    
                     <!-- 初始条件 -->
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">初始 x₀</label>
-                            <input 
-                                type="number" 
-                                id="x0Input" 
-                                placeholder="例如: 0"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-shadow focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all"
-                                value="0"
-                                step="any"
-                            >
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">初始 y₀</label>
-                            <input 
-                                type="number" 
-                                id="y0Input" 
-                                placeholder="例如: 1"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-shadow focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all"
-                                value="1"
-                                step="any"
-                            >
+                    <div class="form-group">
+                        <label class="form-label">初始条件 (x₀, y₀)</label>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <input 
+                                    type="number" 
+                                    id="x0Input" 
+                                    class="number-input"
+                                    placeholder="0"
+                                    value="0"
+                                    step="any"
+                                >
+                                <span class="input-suffix">x₀</span>
+                            </div>
+                            <div class="input-group">
+                                <input 
+                                    type="number" 
+                                    id="y0Input" 
+                                    class="number-input"
+                                    placeholder="1"
+                                    value="1"
+                                    step="any"
+                                >
+                                <span class="input-suffix">y₀</span>
+                            </div>
                         </div>
                     </div>
-
+                    
                     <!-- 求解区间 -->
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">区间起点 x₀</label>
-                            <input 
-                                type="number" 
-                                id="xStartInput" 
-                                placeholder="例如: 0"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-shadow focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all"
-                                value="0"
-                                step="any"
-                            >
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">区间终点 xₙ</label>
-                            <input 
-                                type="number" 
-                                id="xEndInput" 
-                                placeholder="例如: 2"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-shadow focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all"
-                                value="2"
-                                step="any"
-                            >
+                    <div class="form-group">
+                        <label class="form-label">求解区间 [x₀, xₙ]</label>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <input 
+                                    type="number" 
+                                    id="xStartInput" 
+                                    class="number-input"
+                                    placeholder="0"
+                                    value="0"
+                                    step="any"
+                                >
+                                <span class="input-suffix">起点</span>
+                            </div>
+                            <div class="input-group">
+                                <input 
+                                    type="number" 
+                                    id="xEndInput" 
+                                    class="number-input"
+                                    placeholder="2"
+                                    value="2"
+                                    step="any"
+                                >
+                                <span class="input-suffix">终点</span>
+                            </div>
                         </div>
                     </div>
-
+                    
                     <!-- 步长 -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">步长 h</label>
-                        <input 
-                            type="number" 
-                            id="stepInput" 
-                            placeholder="例如: 0.1"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg input-shadow focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all"
-                            value="0.2"
-                            step="any"
-                            min="0.0001"
-                        >
-                        <p class="mt-2 text-xs text-gray-500">步长越小，精度越高，但计算量越大</p>
+                    <div class="form-group">
+                        <label class="form-label">步长 h</label>
+                        <div class="input-group">
+                            <input 
+                                type="number" 
+                                id="stepInput" 
+                                class="number-input"
+                                placeholder="0.1"
+                                value="0.2"
+                                step="any"
+                                min="0.0001"
+                            >
+                        </div>
+                        <p class="tips-text">
+                            📊 步长越小，精度越高，但计算量越大。推荐范围: 0.01 ~ 0.5
+                        </p>
                     </div>
-
+                    
                     <!-- 方法选择 -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">数值方法</label>
-                        <div class="grid grid-cols-2 gap-4">
-                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-purple-300 transition-colors">
+                    <div class="form-group">
+                        <label class="form-label">数值方法</label>
+                        <div class="method-selector">
+                            <label class="method-option">
                                 <input 
                                     type="radio" 
                                     name="method" 
                                     value="euler" 
-                                    class="text-purple-600 focus:ring-purple-500"
                                     checked
                                 >
-                                <span class="ml-3">
-                                    <span class="block font-medium text-gray-900">欧拉法</span>
-                                    <span class="block text-sm text-gray-500">简单但精度较低</span>
-                                </span>
+                                <div class="method-card">
+                                    <div class="method-name">欧拉法</div>
+                                    <div class="method-desc">一阶方法，简单直观</div>
+                                </div>
                             </label>
-                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-purple-300 transition-colors">
+                            <label class="method-option">
                                 <input 
                                     type="radio" 
                                     name="method" 
-                                    value="improvedEuler" 
-                                    class="text-purple-600 focus:ring-purple-500"
+                                    value="improvedEuler"
                                 >
-                                <span class="ml-3">
-                                    <span class="block font-medium text-gray-900">改进欧拉法</span>
-                                    <span class="block text-sm text-gray-500">精度更高（推荐）</span>
-                                </span>
+                                <div class="method-card">
+                                    <div class="method-name">改进欧拉法</div>
+                                    <div class="method-desc">二阶方法，精度更高</div>
+                                </div>
                             </label>
                         </div>
                     </div>
-
+                    
                     <!-- 计算按钮 -->
-                    <button 
-                        id="calculateBtn"
-                        class="w-full py-3 px-6 gradient-bg text-white font-medium rounded-lg hover:opacity-90 transition-opacity shadow-lg input-shadow"
-                    >
-                        开始计算
-                    </button>
+                    <div class="form-group">
+                        <button id="calculateBtn" class="calculate-btn">
+                            🔄 重新计算
+                        </button>
+                    </div>
                 </div>
             </div>
-
-            <!-- 结果区域 -->
-            <div class="space-y-6">
-                <!-- 错误提示 -->
-                <div id="errorDiv" class="hidden bg-red-50 border border-red-200 rounded-xl p-4 card-shadow">
-                    <div class="flex items-start">
-                        <div class="flex-shrink-0">
-                            <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                            </svg>
-                        </div>
-                        <div class="ml-3">
-                            <h3 class="text-sm font-medium text-red-800">错误</h3>
-                            <div class="mt-2 text-sm text-red-700" id="errorMessage"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 成功提示 -->
-                <div id="successDiv" class="hidden bg-green-50 border border-green-200 rounded-xl p-4 card-shadow">
-                    <div class="flex items-start">
-                        <div class="flex-shrink-0">
-                            <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                            </svg>
-                        </div>
-                        <div class="ml-3">
-                            <h3 class="text-sm font-medium text-green-800">计算完成</h3>
-                            <div class="mt-2 text-sm text-green-700" id="successMessage"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 图形区域 -->
-                <div id="graphContainer" class="hidden bg-white rounded-xl card-shadow p-6">
-                    <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-                        <span class="w-2 h-6 bg-blue-500 rounded mr-3"></span>
-                        解曲线
+            
+            <!-- 右侧：结果展示 -->
+            <div class="card graph-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-icon">📈</span>
+                        解曲线预览
                     </h2>
-                    <div class="flex justify-center">
-                        <canvas id="solutionCanvas" width="600" height="400"></canvas>
-                    </div>
-                    <div class="mt-4 flex flex-wrap gap-4 justify-center">
-                        <div class="flex items-center">
-                            <div class="w-4 h-1 bg-purple-500 mr-2"></div>
-                            <span class="text-sm text-gray-600">数值解</span>
-                        </div>
-                        <div id="exactLegend" class="hidden flex items-center">
-                            <div class="w-4 h-1 bg-red-500 mr-2"></div>
-                            <span class="text-sm text-gray-600">精确解</span>
-                        </div>
-                    </div>
                 </div>
-
-                <!-- 表格区域 -->
-                <div id="tableContainer" class="hidden bg-white rounded-xl card-shadow p-6">
-                    <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-                        <span class="w-2 h-6 bg-green-500 rounded mr-3"></span>
-                        数值结果表
-                    </h2>
-                    <div class="overflow-x-auto scrollbar-thin max-h-96 overflow-y-auto">
-                        <table id="resultsTable">
-                            <thead>
-                                <tr>
-                                    <th>n</th>
-                                    <th>x</th>
-                                    <th>y</th>
-                                    <th id="exactColumn" class="hidden">精确解</th>
-                                    <th id="errorColumn" class="hidden">误差</th>
-                                </tr>
-                            </thead>
-                            <tbody id="resultsBody">
-                            </tbody>
-                        </table>
+                <div class="card-body">
+                    <!-- 状态提示 -->
+                    <div id="statusContainer"></div>
+                    
+                    <!-- 方程信息 -->
+                    <div class="graph-header">
+                        <div class="equation-display">
+                            y' = <span class="equation-text" id="equationDisplay">x + y</span>
+                        </div>
+                        <div class="method-badge" id="methodBadge">
+                            <span class="method-badge-icon">📐</span>
+                            <span id="methodDisplay">欧拉法</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 图表区域 -->
+                    <div class="graph-container">
+                        <canvas id="solutionCanvas" width="800" height="450"></canvas>
+                    </div>
+                    
+                    <!-- 图例 -->
+                    <div class="graph-legend">
+                        <div class="legend-item">
+                            <div class="legend-color numeric"></div>
+                            <span>数值解 (计算结果)</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 表格区域 -->
+                    <div id="tableSection">
+                        <h3 style="margin-top: 30px; margin-bottom: 16px; font-size: 1.1rem; font-weight: 600; color: #374151;">
+                            📋 数值结果表
+                        </h3>
+                        <div class="table-container">
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>n</th>
+                                            <th>x</th>
+                                            <th>y</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="resultsBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -296,6 +811,7 @@
                     [/exp\(/g, 'Math.exp('],
                     [/pow\(/g, 'Math.pow('],
                     [/pi/gi, 'Math.PI'],
+                    [/π/gi, 'Math.PI'],
                     [/e(?![a-zA-Z])/g, 'Math.E'],
                     [/\^/g, '**']
                 ];
@@ -371,15 +887,24 @@
             constructor(canvasId) {
                 this.canvas = document.getElementById(canvasId);
                 this.ctx = this.canvas.getContext('2d');
-                this.padding = 50;
-                this.axisColor = '#374151';
+                this.padding = { left: 60, right: 30, top: 30, bottom: 50 };
+                this.axisColor = '#4b5563';
                 this.gridColor = '#e5e7eb';
-                this.dataColor = '#8b5cf6';
+                this.dataColor = '#667eea';
+                this.dataGradient = null;
                 this.exactColor = '#ef4444';
+                this.backgroundColor = '#fafafa';
             }
             
             clear() {
                 this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            }
+            
+            createGradient(startColor, endColor) {
+                const gradient = this.ctx.createLinearGradient(0, 0, this.canvas.width, 0);
+                gradient.addColorStop(0, startColor);
+                gradient.addColorStop(1, endColor);
+                return gradient;
             }
             
             calculateBounds(data, exactData = null) {
@@ -423,11 +948,15 @@
                 return { minX, maxX, minY, maxY };
             }
             
-            plot(data, exactData = null) {
+            plot(data, equationText = '', methodText = '') {
                 this.clear();
                 
-                const bounds = this.calculateBounds(data, exactData);
+                const bounds = this.calculateBounds(data);
                 const { minX, maxX, minY, maxY } = bounds;
+                
+                // 绘制背景
+                this.ctx.fillStyle = '#fafafa';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
                 
                 // 绘制网格和坐标轴
                 this.drawGrid(minX, maxX, minY, maxY);
@@ -436,10 +965,23 @@
                 // 绘制数值解曲线
                 this.plotCurve(data, this.dataColor);
                 
-                // 绘制精确解曲线（如果有）
-                if (exactData) {
-                    this.plotCurve(exactData, this.exactColor);
-                }
+                // 绘制标题
+                this.drawTitle(equationText, methodText);
+            }
+            
+            drawTitle(equationText, methodText) {
+                this.ctx.font = 'bold 16px "Segoe UI", sans-serif';
+                this.ctx.fillStyle = '#4b5563';
+                this.ctx.textAlign = 'center';
+                
+                const title = `y' = ${equationText} 的解`;
+                const subtitle = `数值方法: ${methodText}`;
+                
+                this.ctx.fillText(title, this.canvas.width / 2, 20);
+                
+                this.ctx.font = '12px "Segoe UI", sans-serif';
+                this.ctx.fillStyle = '#6b7280';
+                this.ctx.fillText(subtitle, this.canvas.width / 2, 38);
             }
             
             plotCurve(data, color) {
@@ -448,16 +990,22 @@
                 const bounds = this.calculateBounds(data);
                 const { minX, maxX, minY, maxY } = bounds;
                 
-                const plotWidth = this.canvas.width - 2 * this.padding;
-                const plotHeight = this.canvas.height - 2 * this.padding;
+                const plotWidth = this.canvas.width - this.padding.left - this.padding.right;
+                const plotHeight = this.canvas.height - this.padding.top - this.padding.bottom;
                 
-                this.ctx.strokeStyle = color;
-                this.ctx.lineWidth = 2;
+                // 创建渐变
+                const gradient = this.createGradient('#667eea', '#764ba2');
+                
+                // 绘制曲线
+                this.ctx.strokeStyle = gradient;
+                this.ctx.lineWidth = 3;
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
                 this.ctx.beginPath();
                 
                 for (let i = 0; i < data.length; i++) {
-                    const x = this.padding + ((data[i].x - minX) / (maxX - minX)) * plotWidth;
-                    const y = this.canvas.height - this.padding - ((data[i].y - minY) / (maxY - minY)) * plotHeight;
+                    const x = this.padding.left + ((data[i].x - minX) / (maxX - minX)) * plotWidth;
+                    const y = this.canvas.height - this.padding.bottom - ((data[i].y - minY) / (maxY - minY)) * plotHeight;
                     
                     if (i === 0) {
                         this.ctx.moveTo(x, y);
@@ -469,116 +1017,159 @@
                 this.ctx.stroke();
                 
                 // 绘制数据点
-                this.ctx.fillStyle = color;
-                for (const point of data) {
-                    const x = this.padding + ((point.x - minX) / (maxX - minX)) * plotWidth;
-                    const y = this.canvas.height - this.padding - ((point.y - minY) / (maxY - minY)) * plotHeight;
+                this.ctx.fillStyle = gradient;
+                for (let i = 0; i < data.length; i++) {
+                    const x = this.padding.left + ((data[i].x - minX) / (maxX - minX)) * plotWidth;
+                    const y = this.canvas.height - this.padding.bottom - ((data[i].y - minY) / (maxY - minY)) * plotHeight;
                     
                     this.ctx.beginPath();
-                    this.ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    this.ctx.arc(x, y, 5, 0, Math.PI * 2);
                     this.ctx.fill();
+                    
+                    // 为第一个点添加高亮
+                    if (i === 0) {
+                        this.ctx.beginPath();
+                        this.ctx.arc(x, y, 9, 0, Math.PI * 2);
+                        this.ctx.fillStyle = 'rgba(102, 126, 234, 0.2)';
+                        this.ctx.fill();
+                        this.ctx.beginPath();
+                        this.ctx.arc(x, y, 5, 0, Math.PI * 2);
+                        this.ctx.fillStyle = gradient;
+                        this.ctx.fill();
+                    }
                 }
             }
             
             drawGrid(minX, maxX, minY, maxY) {
-                const plotWidth = this.canvas.width - 2 * this.padding;
-                const plotHeight = this.canvas.height - 2 * this.padding;
+                const plotWidth = this.canvas.width - this.padding.left - this.padding.right;
+                const plotHeight = this.canvas.height - this.padding.top - this.padding.bottom;
                 
                 this.ctx.strokeStyle = this.gridColor;
-                this.ctx.lineWidth = 0.5;
+                this.ctx.lineWidth = 1;
                 
                 // 计算网格线数量
                 const numXLines = 10;
-                const numYLines = 10;
+                const numYLines = 8;
                 
                 // 水平网格线
                 for (let i = 0; i <= numYLines; i++) {
-                    const y = this.padding + (i / numYLines) * plotHeight;
+                    const y = this.padding.top + (i / numYLines) * plotHeight;
                     this.ctx.beginPath();
-                    this.ctx.moveTo(this.padding, y);
-                    this.ctx.lineTo(this.canvas.width - this.padding, y);
+                    this.ctx.moveTo(this.padding.left, y);
+                    this.ctx.lineTo(this.canvas.width - this.padding.right, y);
                     this.ctx.stroke();
                 }
                 
                 // 垂直网格线
                 for (let i = 0; i <= numXLines; i++) {
-                    const x = this.padding + (i / numXLines) * plotWidth;
+                    const x = this.padding.left + (i / numXLines) * plotWidth;
                     this.ctx.beginPath();
-                    this.ctx.moveTo(x, this.padding);
-                    this.ctx.lineTo(x, this.canvas.height - this.padding);
+                    this.ctx.moveTo(x, this.padding.top);
+                    this.ctx.lineTo(x, this.canvas.height - this.padding.bottom);
                     this.ctx.stroke();
                 }
             }
             
             drawAxes(minX, maxX, minY, maxY) {
-                const plotWidth = this.canvas.width - 2 * this.padding;
-                const plotHeight = this.canvas.height - 2 * this.padding;
+                const plotWidth = this.canvas.width - this.padding.left - this.padding.right;
+                const plotHeight = this.canvas.height - this.padding.top - this.padding.bottom;
                 
                 this.ctx.strokeStyle = this.axisColor;
-                this.ctx.lineWidth = 1.5;
+                this.ctx.lineWidth = 2;
                 this.ctx.fillStyle = this.axisColor;
-                this.ctx.font = '12px sans-serif';
+                this.ctx.font = '12px "Segoe UI", sans-serif';
                 
                 // 确定坐标轴位置
-                let xAxisY = this.canvas.height - this.padding;
-                let yAxisX = this.padding;
+                let xAxisY = this.canvas.height - this.padding.bottom;
+                let yAxisX = this.padding.left;
                 
                 if (minY <= 0 && maxY >= 0) {
-                    xAxisY = this.canvas.height - this.padding - ((0 - minY) / (maxY - minY)) * plotHeight;
+                    xAxisY = this.canvas.height - this.padding.bottom - ((0 - minY) / (maxY - minY)) * plotHeight;
                 }
                 
                 if (minX <= 0 && maxX >= 0) {
-                    yAxisX = this.padding + ((0 - minX) / (maxX - minX)) * plotWidth;
+                    yAxisX = this.padding.left + ((0 - minX) / (maxX - minX)) * plotWidth;
                 }
                 
                 // 绘制X轴
                 this.ctx.beginPath();
-                this.ctx.moveTo(this.padding, xAxisY);
-                this.ctx.lineTo(this.canvas.width - this.padding, xAxisY);
+                this.ctx.moveTo(this.padding.left, xAxisY);
+                this.ctx.lineTo(this.canvas.width - this.padding.right, xAxisY);
                 this.ctx.stroke();
                 
                 // 绘制Y轴
                 this.ctx.beginPath();
-                this.ctx.moveTo(yAxisX, this.padding);
-                this.ctx.lineTo(yAxisX, this.canvas.height - this.padding);
+                this.ctx.moveTo(yAxisX, this.padding.top);
+                this.ctx.lineTo(yAxisX, this.canvas.height - this.padding.bottom);
                 this.ctx.stroke();
                 
+                // 绘制坐标轴箭头
+                this.drawArrow(this.canvas.width - this.padding.right, xAxisY, true);
+                this.drawArrow(yAxisX, this.padding.top, false);
+                
                 // 绘制坐标轴标签
-                const numXLabels = 5;
-                const numYLabels = 5;
+                const numXLabels = 6;
+                const numYLabels = 6;
                 
                 // X轴标签
+                this.ctx.textAlign = 'center';
                 for (let i = 0; i <= numXLabels; i++) {
                     const xValue = minX + (i / numXLabels) * (maxX - minX);
-                    const x = this.padding + (i / numXLabels) * plotWidth;
+                    const x = this.padding.left + (i / numXLabels) * plotWidth;
                     
-                    this.ctx.fillText(xValue.toFixed(2), x - 15, xAxisY + 15);
+                    this.ctx.fillText(this.formatNumber(xValue), x, xAxisY + 20);
                     
                     // 刻度
                     this.ctx.beginPath();
-                    this.ctx.moveTo(x, xAxisY - 3);
-                    this.ctx.lineTo(x, xAxisY + 3);
+                    this.ctx.moveTo(x, xAxisY - 5);
+                    this.ctx.lineTo(x, xAxisY + 5);
                     this.ctx.stroke();
                 }
                 
                 // Y轴标签
+                this.ctx.textAlign = 'right';
                 for (let i = 0; i <= numYLabels; i++) {
                     const yValue = minY + (i / numYLabels) * (maxY - minY);
-                    const y = this.canvas.height - this.padding - (i / numYLabels) * plotHeight;
+                    const y = this.canvas.height - this.padding.bottom - (i / numYLabels) * plotHeight;
                     
-                    this.ctx.fillText(yValue.toFixed(2), yAxisX - 40, y + 4);
+                    this.ctx.fillText(this.formatNumber(yValue), yAxisX - 10, y + 4);
                     
                     // 刻度
                     this.ctx.beginPath();
-                    this.ctx.moveTo(yAxisX - 3, y);
-                    this.ctx.lineTo(yAxisX + 3, y);
+                    this.ctx.moveTo(yAxisX - 5, y);
+                    this.ctx.lineTo(yAxisX + 5, y);
                     this.ctx.stroke();
                 }
                 
                 // 轴标签
-                this.ctx.font = '14px sans-serif';
-                this.ctx.fillText('x', this.canvas.width - this.padding + 10, xAxisY);
-                this.ctx.fillText('y', yAxisX, this.padding - 10);
+                this.ctx.font = 'bold 14px "Segoe UI", sans-serif';
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText('x', this.canvas.width - this.padding.right + 15, xAxisY);
+                this.ctx.fillText('y', yAxisX, this.padding.top - 10);
+            }
+            
+            drawArrow(x, y, isHorizontal) {
+                this.ctx.beginPath();
+                if (isHorizontal) {
+                    this.ctx.moveTo(x - 8, y - 5);
+                    this.ctx.lineTo(x, y);
+                    this.ctx.lineTo(x - 8, y + 5);
+                } else {
+                    this.ctx.moveTo(x - 5, y + 8);
+                    this.ctx.lineTo(x, y);
+                    this.ctx.lineTo(x + 5, y + 8);
+                }
+                this.ctx.stroke();
+            }
+            
+            formatNumber(num) {
+                if (Math.abs(num) < 0.0001) {
+                    return '0';
+                }
+                if (Math.abs(num) >= 10000 || Math.abs(num) < 0.001) {
+                    return num.toExponential(2);
+                }
+                return num.toFixed(3);
             }
         }
 
@@ -587,33 +1178,75 @@
             constructor() {
                 this.plotter = new GraphPlotter('solutionCanvas');
                 this.bindEvents();
+                // 页面加载时自动计算
+                setTimeout(() => this.calculate(), 100);
             }
             
             bindEvents() {
                 const calculateBtn = document.getElementById('calculateBtn');
                 calculateBtn.addEventListener('click', () => this.calculate());
+                
+                // 监听输入变化，实时更新显示
+                const inputs = ['functionInput', 'x0Input', 'y0Input', 'xStartInput', 'xEndInput', 'stepInput'];
+                inputs.forEach(id => {
+                    const input = document.getElementById(id);
+                    if (input) {
+                        input.addEventListener('input', () => this.updateEquationDisplay());
+                    }
+                });
+                
+                // 监听方法选择变化
+                const methodRadios = document.querySelectorAll('input[name="method"]');
+                methodRadios.forEach(radio => {
+                    radio.addEventListener('change', () => this.updateMethodDisplay());
+                });
             }
             
-            hideAllResults() {
-                document.getElementById('errorDiv').classList.add('hidden');
-                document.getElementById('successDiv').classList.add('hidden');
-                document.getElementById('graphContainer').classList.add('hidden');
-                document.getElementById('tableContainer').classList.add('hidden');
+            updateEquationDisplay() {
+                const functionInput = document.getElementById('functionInput').value.trim();
+                const equationDisplay = document.getElementById('equationDisplay');
+                equationDisplay.textContent = functionInput || 'f(x, y)';
+            }
+            
+            updateMethodDisplay() {
+                const method = document.querySelector('input[name="method"]:checked').value;
+                const methodDisplay = document.getElementById('methodDisplay');
+                methodDisplay.textContent = method === 'euler' ? '欧拉法' : '改进欧拉法';
+            }
+            
+            hideStatus() {
+                const statusContainer = document.getElementById('statusContainer');
+                statusContainer.innerHTML = '';
             }
             
             showError(message) {
-                this.hideAllResults();
-                const errorDiv = document.getElementById('errorDiv');
-                const errorMessage = document.getElementById('errorMessage');
-                errorMessage.textContent = message;
-                errorDiv.classList.remove('hidden');
+                const statusContainer = document.getElementById('statusContainer');
+                statusContainer.innerHTML = `
+                    <div class="status-message error">
+                        <svg class="status-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div class="status-content">
+                            <div class="status-title">计算错误</div>
+                            <div class="status-text">${message}</div>
+                        </div>
+                    </div>
+                `;
             }
             
             showSuccess(message) {
-                const successDiv = document.getElementById('successDiv');
-                const successMessage = document.getElementById('successMessage');
-                successMessage.textContent = message;
-                successDiv.classList.remove('hidden');
+                const statusContainer = document.getElementById('statusContainer');
+                statusContainer.innerHTML = `
+                    <div class="status-message success">
+                        <svg class="status-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div class="status-content">
+                            <div class="status-title">计算成功</div>
+                            <div class="status-text">${message}</div>
+                        </div>
+                    </div>
+                `;
             }
             
             validateInputs() {
@@ -625,6 +1258,10 @@
                 const h = parseFloat(document.getElementById('stepInput').value);
                 
                 // 验证函数表达式
+                if (!functionInput) {
+                    return { valid: false, error: '请输入微分方程表达式' };
+                }
+                
                 const validation = MathExpressionParser.validate(functionInput);
                 if (!validation.valid) {
                     return { valid: false, error: `函数表达式无效: ${validation.error}` };
@@ -659,7 +1296,7 @@
             }
             
             calculate() {
-                this.hideAllResults();
+                this.hideStatus();
                 
                 // 验证输入
                 const validation = this.validateInputs();
@@ -677,6 +1314,7 @@
                     const xEnd = parseFloat(document.getElementById('xEndInput').value);
                     const h = parseFloat(document.getElementById('stepInput').value);
                     const method = document.querySelector('input[name="method"]:checked').value;
+                    const methodName = method === 'euler' ? '欧拉法' : '改进欧拉法';
                     
                     // 创建函数
                     const f = MathExpressionParser.createFunction(functionInput);
@@ -690,11 +1328,13 @@
                     }
                     
                     // 显示结果
-                    this.showSuccess(`计算完成，共计算 ${results.length} 个点`);
-                    this.plotter.plot(results);
-                    document.getElementById('graphContainer').classList.remove('hidden');
+                    this.showSuccess(`共计算 ${results.length} 个点，步长 h = ${h}`);
+                    this.plotter.plot(results, functionInput, methodName);
                     this.displayTable(results);
-                    document.getElementById('tableContainer').classList.remove('hidden');
+                    
+                    // 更新显示
+                    this.updateEquationDisplay();
+                    this.updateMethodDisplay();
                     
                 } catch (error) {
                     this.showError(`计算过程中发生错误: ${error.message}`);
@@ -705,15 +1345,39 @@
                 const tbody = document.getElementById('resultsBody');
                 tbody.innerHTML = '';
                 
-                for (const result of results) {
+                // 限制显示的行数，避免表格过长
+                const maxDisplay = Math.min(results.length, 100);
+                const displayResults = results.slice(0, maxDisplay);
+                
+                for (const result of displayResults) {
                     const row = document.createElement('tr');
                     row.innerHTML = `
                         <td>${result.n}</td>
-                        <td>${result.x.toFixed(4)}</td>
-                        <td>${result.y.toFixed(6)}</td>
+                        <td>${this.formatTableNumber(result.x)}</td>
+                        <td>${this.formatTableNumber(result.y)}</td>
                     `;
                     tbody.appendChild(row);
                 }
+                
+                if (results.length > maxDisplay) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td colspan="3" style="text-align: center; color: #6b7280; font-style: italic;">
+                            ... 还有 ${results.length - maxDisplay} 个数据点
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                }
+            }
+            
+            formatTableNumber(num) {
+                if (Math.abs(num) < 0.000001) {
+                    return '0.000000';
+                }
+                if (Math.abs(num) >= 10000 || Math.abs(num) < 0.0001) {
+                    return num.toExponential(4);
+                }
+                return num.toFixed(6);
             }
         }
 
